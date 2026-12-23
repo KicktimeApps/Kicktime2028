@@ -201,8 +201,9 @@ App>` – den echten Ordnernamen nehmen (`ls ..`), Groß-/Kleinschreibung zählt
   ausgeführt (die älteren im SQL-Editor, daher listet `list_migrations` nicht alle). Edge
   Functions: `admin` v21, `live-scores` v13, `send-push-reminders` v13 – Inhalt jeweils wie im Repo.
 - **Face ID in der Team-App** vom Betreiber auf dem iPhone getestet – funktioniert.
-- **Supportseite 2028:** Cloudflare veröffentlicht seit Commit 9256101 (Okt. 2026) nichts mehr
-  (live noch alter Stand, README abrufbar) – Ursache im Cloudflare-Dashboard klären.
+- **Landingpages 2026 + 2028:** beide wieder live (23.12.2026). In Cloudflare muss der
+  **Build-Befehl leer** sein (reines HTML); beim Neuverbinden mit GitHub trägt Cloudflare sonst
+  `bun run build` ein und jeder Build bricht ab. `.assetsignore` hält `.git` & Co. aus dem Netz.
 - **Team-App-Übersicht** lädt nur beim ersten Öffnen und über „Jetzt aktualisieren“ (Wunsch des
   Betreibers: kein Neuladen bei jedem Seitenwechsel, kein Minuten-Takt).
 - **Brute-Force-Sperre:** Die Team-App darf nie viele Admin-Aufrufe gleichzeitig schicken (sonst
