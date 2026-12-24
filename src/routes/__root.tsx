@@ -29,7 +29,7 @@ import { TIP_GROUPS_KEY } from "@/hooks/useMyGroups";
 import { logError } from "@/lib/error-log";
 // Früh mithören: Android meldet die Installierbarkeit oft schon beim Laden.
 import "@/lib/install";
-import { sendPing } from "@/lib/telemetry";
+import { countStart } from "@/lib/telemetry";
 import { installErrorReporting } from "@/services/error-report";
 import { isBackendConfigured } from "@/services/supabase";
 import { useAppStore } from "@/store/app-store";
@@ -306,9 +306,13 @@ function App() {
   useGlobalErrorLogging();
   useEffect(() => installErrorReporting(), []);
   useEffect(() => {
-    sendPing();
-    const id = window.setInterval(() => sendPing(), 10 * 60_000);
-    return () => window.clearInterval(id);
+    void countStart();
+    // Zeitstempel der früheren Statistik mit Kennung (bis 2.19.0) entfernen.
+    try {
+      localStorage.removeItem("kicktime-2028.last-ping");
+    } catch {
+      /* Speicher gesperrt */
+    }
   }, []);
 
   if (!onboarded)

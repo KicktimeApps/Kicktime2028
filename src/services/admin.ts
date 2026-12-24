@@ -105,6 +105,10 @@ export type Stats = {
 };
 
 export type StatsExt = {
+  /** true = App-Starts ohne Kennung (SQL-Update „Statistik ohne Kennung“). */
+  starts?: boolean;
+  /** Geräte, die in einer Tipprunde mitmachen. */
+  tipDevices?: number;
   online: number;
   today: number;
   day: number;

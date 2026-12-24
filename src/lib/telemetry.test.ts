@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { visibleAnnouncement, type Announcement } from "@/services/announcement";
-import { isLikelyBot } from "./telemetry";
+import { isLikelyBot, platformOf } from "./telemetry";
 
 describe("isLikelyBot", () => {
   it.each([
@@ -22,6 +22,15 @@ describe("isLikelyBot", () => {
   ])("%s (webdriver %s) → %s", (ua, webdriver, bot) => {
     expect(isLikelyBot(ua, webdriver)).toBe(bot);
   });
+});
+
+describe("platformOf", () => {
+  it.each([
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)", "ios"],
+    ["Mozilla/5.0 (Linux; Android 15; Pixel 9)", "android"],
+    ["Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "desktop"],
+    ["Irgendwas/1.0", "other"],
+  ])("%s → %s", (ua, p) => expect(platformOf(ua)).toBe(p));
 });
 
 describe("visibleAnnouncement", () => {

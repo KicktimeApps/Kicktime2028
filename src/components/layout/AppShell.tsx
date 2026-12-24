@@ -50,6 +50,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           {TOURNAMENT.longName}
           <br />
           {TOURNAMENT.hosts}
+          <br />
+          Inoffizielle Fan-App
         </p>
       </aside>
 

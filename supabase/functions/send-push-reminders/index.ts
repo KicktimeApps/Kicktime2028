@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
       return json({ error: "Nicht erlaubt" }, 401);
 
     const vapid = {
-      subject: env("VAPID_SUBJECT", "mailto:kontakt@kicktime.app"),
+      subject: env("VAPID_SUBJECT", "mailto:info.kicktime@gmx.de"),
       publicKey: env("VAPID_PUBLIC_KEY"),
       privateKey: env("VAPID_PRIVATE_KEY"),
     };
@@ -443,7 +443,6 @@ type LiveFixture = {
 const MIN = 60_000;
 /** Ab hier gilt eine Stunde als auffällig (Missbrauch, Skripte). */
 const GROUPS_PER_HOUR = 150;
-const GROUPS_WITHOUT_APP = 20;
 const JOINS_PER_HOUR = 500;
 const berlinTime = (t: number) =>
   new Intl.DateTimeFormat("de-DE", {
@@ -628,27 +627,14 @@ async function watchdog(db: Db, now: number): Promise<string> {
   // Beitrittsanfragen melden (alle 10 Minuten, Blick auf die letzte Stunde).
   if (minute % 10 === 5) {
     const hourAgo = new Date(now - 60 * MIN).toISOString();
-    const { data: groups } = await db
+    const { count: groups } = await db
       .from("tip_groups")
-      .select("owner_device")
-      .gte("created_at", hourAgo)
-      .limit(1000);
-    const owners = [
-      ...new Set(((groups ?? []) as { owner_device: string }[]).map((g) => g.owner_device)),
-    ];
-    // Runden von Geräten, die die App nie benutzt haben (kein Ping) – typisch für Skripte.
-    const { count: seen } = owners.length
-      ? await db
-          .from("app_pings")
-          .select("client_id", { count: "exact", head: true })
-          .in("client_id", owners.slice(0, 300))
-      : { count: 0 };
-    const unseen = Math.min(owners.length, 300) - (seen ?? 0);
-    const n = groups?.length ?? 0;
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", hourAgo);
     await alert(
       "auffaellig-runden",
-      n >= GROUPS_PER_HOUR || unseen >= GROUPS_WITHOUT_APP,
-      `Auffällig viele neue Tipprunden: ${n} in der letzten Stunde (${unseen} Geräte ohne App-Nutzung). Bitte in der Team-App → Tipprunden prüfen.`,
+      (groups ?? 0) >= GROUPS_PER_HOUR,
+      `Auffällig viele neue Tipprunden: ${groups} in der letzten Stunde. Bitte in der Team-App → Tipprunden prüfen.`,
     );
     const { count: joins } = await db
       .from("tip_members")

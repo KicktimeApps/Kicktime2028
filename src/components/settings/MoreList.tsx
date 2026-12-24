@@ -128,6 +128,20 @@ export function MoreList({ onRestart }: { onRestart: () => void }) {
         KickTime {TOURNAMENT.year} · Version {APP_VERSION} · PhanDev Studios
         <br />
         Privates Fan-Projekt ohne Verbindung zur UEFA
+        <br />
+        Daten von{" "}
+        <a href="https://www.openligadb.de" target="_blank" rel="noreferrer" className="underline">
+          OpenLigaDB
+        </a>
+        , lizenziert unter{" "}
+        <a
+          href="https://opendatacommons.org/licenses/odbl/1-0/"
+          target="_blank"
+          rel="noreferrer"
+          className="underline"
+        >
+          ODbL 1.0
+        </a>
       </p>
     </div>
   );

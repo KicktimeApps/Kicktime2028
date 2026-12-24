@@ -169,19 +169,17 @@ Feedback und Protokoll):
 | Tipprunden   | Alle Runden mit Mitgliedern, Mitglieder entfernen/sperren/entsperren, Ersteller übertragen, einzelne oder alle Runden löschen                                                                                  |
 | Anträge      | Entsperrungsanträge annehmen/ablehnen, Liste „Überall gesperrt“, Team-Geräte für Mitteilungen eintragen                                                                                                        |
 | Mitteilungen | Hinweis-Banner für alle (mit Ablaufzeit), Push an alle bzw. Test an dich                                                                                                                                       |
-| Statistik    | Nutzer heute/7/30 Tage, Verlauf pro Tag, Geräte, Browser, Versionen, installiert/Push, Feedback löschen                                                                                                        |
+| Statistik    | App-Starts heute/7/30 Tage, Verlauf pro Tag, Geräteart, Versionen, Geräte in Tipprunden, Mitteilungen                                                                                                          |
 | System       | Fehler bei Nutzern (letzte 30 Tage), Hinweis bei kurzer PIN, Geräte-Infos, Face ID, sperren                                                                                                                    |
 
-Die Statistik zählt jedes Gerät, das die App wirklich benutzt – mit oder ohne Push. Bots,
-Link-Vorschauen und automatisierte Browser zählen nicht; gemeldet wird erst nach der ersten
-Bedienung (Tippen, Scrollen) oder 20 Sekunden Sichtbarkeit. Der Tagesverlauf wird 180 Tage
-aufbewahrt.
+Die Statistik zählt seit 2.20.0 nur App-Starts je Tag, Geräteart und Version – ohne Kennung, damit
+keine Einwilligung nötig ist. Bots, Link-Vorschauen und automatisierte Browser zählen nicht; gezählt
+wird erst nach der ersten Bedienung (Tippen, Scrollen) oder 20 Sekunden Sichtbarkeit.
 
-**Löschfristen (ab 2.19.0, `kt_retention_cleanup`, täglich 3:07 UTC):** Nutzungs-Einträge von
-Geräten, die 180 Tage nicht da waren; Feedback nach einem Jahr; Fehlermeldungen nach 30 Tagen;
-sechs Monate nach dem letzten Spiel Tipprunden (mit Tipps), Entsperrungsanträge und Sperren.
-Genau so steht es in der Datenschutzerklärung der Supportseite – ändert sich eine Frist, dort
-mitändern.
+**Löschfristen (`kt_retention_cleanup`, täglich 3:07 UTC):** IP-Adressen der PIN-Sperre nach einem
+Tag; Feedback nach einem Jahr; Fehlermeldungen nach 30 Tagen; sechs Monate nach dem letzten Spiel
+Tipprunden (mit Tipps), Entsperrungsanträge und Sperren. Genau so steht es in der
+Datenschutzerklärung der Supportseite – ändert sich eine Frist, dort mitändern.
 
 Einrichtung (einmalig): SQL-Updates `20261021090000_admin_ausbau.sql`,
 `20261021120000_sperre_hinweis.sql`, `20261021150000_kicken_sperren.sql`,

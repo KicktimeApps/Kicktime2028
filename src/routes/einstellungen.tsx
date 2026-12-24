@@ -235,7 +235,7 @@ const SECTION_META: Record<Section, { title: string; intro?: string }> = {
   },
   feedback: {
     title: "Feedback geben",
-    intro: "Idee, Fehler oder Lob – geht anonym direkt ans KickTime-Team.",
+    intro: "Idee, Fehler oder Lob – geht ohne Namen direkt ans KickTime-Team.",
   },
   handywechsel: {
     title: "Handy wechseln",

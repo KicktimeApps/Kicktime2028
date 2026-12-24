@@ -1,4 +1,4 @@
-import { getDeviceId } from "@/lib/device-id";
+import { getSessionId } from "@/lib/session-id";
 import { getSupabase } from "./supabase";
 
 /**
@@ -23,7 +23,7 @@ export function reportSourceIssue(source: ReportedSource, detail: string): void 
     try {
       const sb = await getSupabase();
       await sb?.rpc("kt_report_source", {
-        p_device: getDeviceId(),
+        p_device: getSessionId(),
         p_source: source,
         p_detail: detail.slice(0, 200),
       });

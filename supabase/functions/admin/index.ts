@@ -199,7 +199,7 @@ function describe(
     case "feedback_delete":
       return body.id === "all" ? "Alles Feedback gelöscht" : `Feedback #${body.id} gelöscht`;
     case "reset_stats":
-      return `Statistik zurückgesetzt (${res.count ?? 0} Geräte)`;
+      return "Statistik zurückgesetzt";
     case "delete_tip_groups":
       return `Alle Tipprunden gelöscht (${res.count ?? 0})`;
     case "set_source":
@@ -657,39 +657,7 @@ Deno.serve(async (req) => {
             ext,
           });
         }
-        const count = async (from?: string) => {
-          let q = db.from("app_pings").select("client_id", { count: "exact", head: true });
-          if (from) q = q.gte("last_ping", from);
-          const { count } = await q;
-          return count ?? 0;
-        };
-        const [online, day, week, total] = await Promise.all([
-          count(since(10 * 60_000)),
-          count(since(86_400_000)),
-          count(since(7 * 86_400_000)),
-          count(),
-        ]);
-        const { data: favs } = await db
-          .from("app_pings")
-          .select("fav_team")
-          .not("fav_team", "is", null)
-          .limit(5000);
-        const tally = new Map<string, number>();
-        for (const r of favs ?? []) tally.set(r.fav_team, (tally.get(r.fav_team) ?? 0) + 1);
-        const topTeams = [...tally.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 6)
-          .map(([team, count]) => ({ team, count }));
-        const [subs, [upcoming, sent24h]] = await Promise.all([
-          db.from("push_subscriptions").select("device_id", head),
-          pushCounts(),
-        ]);
-        const push = {
-          subscriptions: subs.count ?? 0,
-          upcoming: upcoming.count ?? 0,
-          sent24h: sent24h.count ?? 0,
-        };
-        return json({ online, day, week, total, topTeams, push, ext: null });
+        return json({ error: "Statistik nicht lesbar – SQL-Updates ausgeführt?" }, 500);
       }
 
       // Anstoßzeiten für die Tipprunden-Sperre (kt_fixtures) aus der App übernehmen.
@@ -741,12 +709,11 @@ Deno.serve(async (req) => {
 
       // Statistik auf null (z. B. nach der Testphase, vor dem Turnier).
       case "reset_stats": {
-        const { error: e1 } = await db.from("app_daily").delete().not("client_id", "is", null);
-        const { error: e2, count } = await db
-          .from("app_pings")
+        const { error, count } = await db
+          .from("app_starts")
           .delete({ count: "exact" })
-          .not("client_id", "is", null);
-        return e1 || e2
+          .not("day", "is", null);
+        return error
           ? json({ error: "Zurücksetzen fehlgeschlagen" }, 500)
           : json({ ok: true, count: count ?? 0 });
       }
@@ -930,7 +897,7 @@ Deno.serve(async (req) => {
         if (!title || !text) return json({ error: "Titel und Text angeben" }, 400);
         try {
           webpush.setVapidDetails(
-            env("VAPID_SUBJECT", "mailto:kontakt@kicktime.app"),
+            env("VAPID_SUBJECT", "mailto:info.kicktime@gmx.de"),
             env("VAPID_PUBLIC_KEY"),
             env("VAPID_PRIVATE_KEY"),
           );

@@ -94,7 +94,7 @@ Browser ──invoke──▶ live-scores ──▶ OpenLigaDB
    │                   │  live_cache (60 s / 5 min), match_results (beendet = unveränderlich)
    ├──fetch──▶ ESPN (direkt, nur an EM-Spieltagen; ESPN sperrt Rechenzentren)
    ├──select──▶ match_overrides, app_config (öffentlich lesbar)
-   ├──rpc──▶ kt_* (SECURITY DEFINER): Push-Abo, Erinnerungen, Statistik-Ping, Feedback,
+   ├──rpc──▶ kt_* (SECURITY DEFINER): Push-Abo, Erinnerungen, Zähler für App-Starts, Feedback,
    │          Tipprunden (kt_tip_*), Sperren/Anträge, Quellen-Meldungen (kt_report_source),
    │          Fehlermeldungen (kt_report_error, begrenzt je Gerät und insgesamt)
    └──invoke──▶ admin (PIN oder Face-ID-Freigabe; Sperre nach Fehlversuchen je IP und
@@ -112,14 +112,15 @@ Korrekturen gelten nur, bis die Quelle Neues meldet – außer sie sind „festg
 (`match_overrides.locked`, gegen manipulierte Community-Daten). Ändert OpenLigaDB ein schon
 gesichertes Endergebnis, meldet `live-scores` das dem Team (`ergebnis-…`).
 Die Team-App (`KicktimeApps/Kicktime2028-Admin`) nutzt dieselben Edge Functions. Die IP aus
-`admin` dient nur der PIN-Sperre (`admin_attempts`), die Statistik speichert keine IP.
+`admin` dient nur der PIN-Sperre (`admin_attempts`) und wird nach richtiger PIN bzw. am nächsten Tag
+gelöscht. Die Statistik speichert weder IP noch Kennung.
 
 Ohne Supabase holt der Browser die Daten direkt bei OpenLigaDB (CORS erlaubt). Erinnerungen
 gibt es dann nur bei geöffneter App, als Alternative bietet sich der Kalender-Export an.
 
 ## Qualitätssicherung
 
-- `bun run check`: TypeScript, ESLint (inkl. Prettier) und Unit-Tests (Nov. 2026: 174)
+- `bun run check`: TypeScript, ESLint (inkl. Prettier) und Unit-Tests (Dez. 2026: 181)
 - Server-Tests (`supabase/tests/`, laufen mit den Unit-Tests): alle SQL-Updates in PGlite,
   das neueste zweimal; dann Rechte (Tabellen und Team-Funktionen für `anon` gesperrt,
   `search_path` mit `pg_temp`), Tipprunden, Grenzen, Anstoßzeiten und Löschfristen mit echten

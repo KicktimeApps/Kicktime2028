@@ -244,7 +244,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
         In 1 Minute einrichten <ArrowRight className="h-5 w-5" />
       </button>
       <p className="mt-3 text-center text-[12px] text-muted-foreground">
-        Ohne Anmeldung · Daten bleiben auf deinem Gerät
+        Ohne Anmeldung, ohne Werbung · Inoffizielle Fan-App ohne Verbindung zur UEFA
       </p>
       {isBackendConfigured() && (
         <>

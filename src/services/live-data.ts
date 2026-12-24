@@ -64,8 +64,8 @@ async function fetchFromBackend(force = false): Promise<Fetched> {
   if (data?.error) throw new Error(data.error);
   return {
     fixtures: data?.fixtures ?? [],
-    // Älterer Server ohne Feld → Standard.
-    espn: typeof data?.espn === "string" ? data.espn : ESPN_DEFAULT,
+    // Nur fragen, was das Team eingestellt hat – ohne Angabe gar nicht.
+    espn: typeof data?.espn === "string" ? data.espn : "",
     url: data?.url ?? null,
     cache: data?.cache ?? null,
   };
@@ -77,12 +77,16 @@ async function fetchFromOpenLiga(): Promise<Fetched> {
   const raw = (await res.json()) as OpenLigaMatch[];
   const now = Date.now();
   const fixtures = Array.isArray(raw) ? raw.map((m) => fromOpenLiga(m, now)) : [];
-  return { fixtures, espn: ESPN_DEFAULT, url: OPENLIGA_URL, cache: null };
+  return { fixtures, espn: "", url: OPENLIGA_URL, cache: null };
 }
 
 const ESPN_DEFAULT = "uefa.euro";
-/** Zuletzt vom Server gemeldete ESPN-Liga – so laufen beide Abrufe gleichzeitig. */
-let espnLeague = ESPN_DEFAULT;
+/**
+ * Zuletzt vom Server gemeldete ESPN-Liga – so laufen beide Abrufe gleichzeitig.
+ * Am Anfang leer: Erst wenn der Server ESPN erlaubt hat, geht eine Anfrage dorthin
+ * (sonst wäre der Schalter der Team-App beim Start wirkungslos).
+ */
+let espnLeague = "";
 const ymd = (t: number) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
 
 /**

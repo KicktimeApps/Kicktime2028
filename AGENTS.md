@@ -201,6 +201,9 @@ App>` – den echten Ordnernamen nehmen (`ls ..`), Groß-/Kleinschreibung zählt
   ausgeführt (die älteren im SQL-Editor, daher listet `list_migrations` nicht alle). Edge
   Functions: `admin` v21, `live-scores` v13, `send-push-reminders` v13 – Inhalt jeweils wie im Repo.
 - **Face ID in der Team-App** vom Betreiber auf dem iPhone getestet – funktioniert.
+- **In Arbeit (24.12.2026):** App 2.20.0 / Team-App 1.6.0 – SQL-Update
+  `20261224120000_statistik_ohne_kennung.sql`, danach `admin` und `send-push-reminders` deployen.
+- **App 2026 (8.0.0):** reiner Rückblick ohne Server – Ergebnisse fest eingebaut, keine Umgebungsvariablen.
 - **Landingpages 2026 + 2028:** beide wieder live (23.12.2026). In Cloudflare muss der
   **Build-Befehl leer** sein (reines HTML); beim Neuverbinden mit GitHub trägt Cloudflare sonst
   `bun run build` ein und jeder Build bricht ab. `.assetsignore` hält `.git` & Co. aus dem Netz.
@@ -270,12 +273,14 @@ App>` – den echten Ordnernamen nehmen (`ls ..`), Groß-/Kleinschreibung zählt
   (`https://kicktime2028-admin.ben-online35.workers.dev`). Die App selbst kennt keine PIN mehr; `services/admin.ts` bleibt als
   gemeinsamer Code für die Team-App im Repo (Tests, `sync-check`). Team-Mitteilungen nennen
   weiterhin `/einstellungen` – die Team-App öffnet dafür die passende Seite (`sw.js`).
-- **Statistik:** zählt alle echten Nutzer (nicht nur Push), Bots/Automatisierung werden
-  ausgefiltert, gemeldet erst nach echter Bedienung. Keine IP, kein User-Agent gespeichert.
+- **Statistik (ab 2.20.0) ohne Kennung:** `countStart` (`lib/telemetry.ts`) → `kt_count_start` erhöht
+  `app_starts` je Tag, Geräteart, Version. **Nie** wieder Geräte-ID, Lieblingsteam o. Ä. mitschicken
+  oder dafür etwas auf dem Gerät speichern – sonst braucht es eine Einwilligung (§ 25 TDDDG).
+  `kt_ping` (alte Apps) speichert nichts, `app_pings`/`app_daily` sind leer. Fehler- und
+  Ausfall-Meldungen nutzen `lib/session-id.ts` (nur Arbeitsspeicher), nicht die Geräte-ID.
   Vor dem Turnier in der Team-App → Statistik → „Vor dem Turnier“ zurücksetzen (`reset_stats`).
 - **Ab 2.19.0 (SQL-Update `20261112090000_aufraeumen_fehler_anstosszeiten.sql`):**
-  - **Löschfristen** (`kt_retention_cleanup`, täglich mit `kt_push_cleanup`): Pings nach 180 Tagen
-    ohne Besuch, Feedback nach 1 Jahr, Fehlermeldungen nach 30 Tagen, 6 Monate nach dem letzten
+  - **Löschfristen** (`kt_retention_cleanup`, täglich mit `kt_push_cleanup`): Feedback nach 1 Jahr, Fehlermeldungen nach 30 Tagen, 6 Monate nach dem letzten
     Spiel Tipprunden/Anträge/Sperren. Muss zur Datenschutzerklärung der Supportseite passen.
   - **Fehlermeldungen der App** (`services/error-report.ts` → `kt_report_error`, Tabelle
     `kt_client_errors`): nur Art, gekürzter Text ohne IDs/Tokens, Version; je Gerät 5/Std.,
@@ -307,10 +312,13 @@ App>` – den echten Ordnernamen nehmen (`ls ..`), Groß-/Kleinschreibung zählt
   Prüfung „Liga leer“. Anzeige + Test-Mitteilung in der Team-App → Live-Daten (`WatchCard`).
   Ab 2.17.0 zusätzlich „anstosszeiten“: vergleicht die Tipp-Sperre (`kt_fixtures`, Spielort in
   `city`) Spiel für Spiel mit OpenLigaDB (Tag + Ort) und bittet ums „Anstoßzeiten abgleichen“.
-  Geräte-Meldungen zählen nur von Geräten mit Push-Abo oder seit 6 Std. bekanntem Ping; ihr
-  Text geht nie in die Mitteilung (nur ein HTTP-Fehlercode). Ab 2.18.0 alle 10 Min. Missbrauchs-
-  Check: „auffaellig-runden“ (≥ 150 neue Runden/Std. oder ≥ 20 von Geräten ohne Ping) und
+  Der Text der Geräte-Meldungen geht nie in die Mitteilung (nur ein HTTP-Fehlercode). Ab 2.18.0 alle 10 Min. Missbrauchs-
+  Check: „auffaellig-runden“ (≥ 150 neue Runden/Std.) und
   „auffaellig-anfragen“ (≥ 500 Beitritte/Std.), Grenzen oben in `send-push-reminders`.
+- **ESPN:** wird erst gefragt, wenn der Server es erlaubt (Team-App → Live-Daten → Zweitquelle leer = aus).
+- **Lizenz/Marken:** OpenLigaDB mit „ODbL 1.0“ nennen (Einstellungen, Impressum). In der Oberfläche
+  „EM 2028“ bzw. „EURO 2028“, nicht „UEFA EURO 2028“; Hinweis „inoffiziell“ behalten.
+- **IP-Adressen** der PIN-Sperre (`admin_attempts`): weg nach richtiger PIN, sonst täglich nach > 1 Tag.
 - **Face ID und PIN-Sperre:** IP aus `cf-connecting-ip` (setzt Cloudflare, nicht
   fälschbar), 5 Fehlversuche je IP, Sammel-Sperre 150/15 Min. (ab 2.18.0, vorher 30).
   `passkey_login` zählt nur je IP, damit das Team per Face ID immer hineinkommt.

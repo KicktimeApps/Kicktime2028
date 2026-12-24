@@ -1,4 +1,4 @@
-import { getDeviceId } from "@/lib/device-id";
+import { getSessionId } from "@/lib/session-id";
 import { getErrors, subscribeErrors, type ErrorEntry } from "@/lib/error-log";
 import { isLikelyBot } from "@/lib/telemetry";
 import { APP_VERSION } from "@/lib/version";
@@ -7,8 +7,8 @@ import { getSupabase } from "./supabase";
 /**
  * Meldet Fehler dieser App dem KickTime-Team (sichtbar in der Team-App) –
  * sonst erfährt niemand, wenn bei Nutzern etwas kaputt ist. Gemeldet werden
- * nur Art, ein kurzer Text ohne Kennungen und die App-Version; der Server
- * begrenzt je Gerät (5 pro Stunde, gleiche Meldung einmal am Tag). Nicht bei
+ * nur Art, ein kurzer Text ohne Kennungen und die App-Version – ohne Geräte-ID; der
+ * Server begrenzt je Sitzung (5 pro Stunde) und insgesamt. Nicht bei
  * „Do Not Track“, Bots oder ohne Netz. Fehler beim Melden sind egal.
  */
 const MAX_PER_SESSION = 10;
@@ -51,7 +51,7 @@ export function installErrorReporting(): () => void {
         try {
           const sb = await getSupabase();
           await sb?.rpc("kt_report_error", {
-            p_device: getDeviceId(),
+            p_device: getSessionId(),
             p_category: e.category,
             p_message: message,
             p_version: APP_VERSION,

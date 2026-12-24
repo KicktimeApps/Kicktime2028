@@ -7,7 +7,7 @@ import type { GroupLetter, Stage } from "./types";
 export const TOURNAMENT = {
   id: "euro2028",
   name: "EURO 2028",
-  longName: "UEFA EURO 2028",
+  longName: "EM 2028",
   /** Wird in Texten wie „Dein EM-Tag“ verwendet. */
   short: "EM",
   hosts: "England, Schottland, Wales & Irland",

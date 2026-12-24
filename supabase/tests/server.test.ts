@@ -55,6 +55,7 @@ describe("Rechte", () => {
       "kt_client_errors",
       "kt_team_log",
       "admin_attempts",
+      "app_starts",
     ])
       await expect(
         asApp(() => rows(`select * from ${t}`)),
@@ -64,6 +65,8 @@ describe("Rechte", () => {
   it("Team- und Server-Funktionen sind für die App gesperrt", async () => {
     for (const f of [
       "kt_admin_groups()",
+      "kt_admin_stats()",
+      "kt_admin_ok(array['global'])",
       "kt_source_summary()",
       "kt_retention_cleanup()",
       "kt_push_cleanup()",
@@ -148,9 +151,30 @@ describe("Absicherung", () => {
       call("kt_save_subscription($1, 'https://boese.example.com/x', $2, $3, 'UA')", [C, KEY, AUTH]),
     ).rejects.toThrow(/not allowed/);
   });
-  it("Quellen-Meldungen nur von bekannten Geräten", async () => {
+  it("Quellen-Meldungen: je Sitzung und Quelle höchstens alle 5 Minuten", async () => {
     await call("kt_report_source($1, 'espn', 'x')", [C]);
-    expect(await rows("select 1 from kt_source_reports where device_id = $1", [C])).toEqual([]);
+    await call("kt_report_source($1, 'espn', 'x')", [C]);
+    await call("kt_report_source($1, 'unsinn', 'x')", [C]);
+    expect((await rows("select 1 from kt_source_reports where device_id = $1", [C])).length).toBe(
+      1,
+    );
+  });
+  it("IP-Adressen der PIN-Sperre: weg nach richtiger PIN, sonst nach einem Tag", async () => {
+    const ips = () => rows("select 1 from admin_attempts where key like 'ip:%'");
+    await rows("select * from kt_admin_attempt(array['ip:1.2.3.4', 'global'])");
+    expect((await ips()).length).toBe(1);
+    await rows("select kt_admin_ok(array['ip:1.2.3.4', 'global'])");
+    expect((await ips()).length).toBe(0);
+    // Fehlversuche bleiben für die Sperre stehen …
+    for (let i = 0; i < 6; i++) await rows("select * from kt_admin_attempt(array['ip:5.6.7.8'])");
+    await rows("select kt_admin_ok(array['ip:5.6.7.8'])");
+    expect(await rows("select failures from admin_attempts where key = 'ip:5.6.7.8'")).toEqual([
+      { failures: 5 },
+    ]);
+    // … und verschwinden am nächsten Tag.
+    await db.exec("update admin_attempts set window_start = now() - interval '25 hours'");
+    await rows("select kt_retention_cleanup()");
+    expect((await ips()).length).toBe(0);
   });
   it("Feedback: 3 je Gerät am Tag, 300 für alle zusammen", async () => {
     for (let i = 0; i < 3; i++) await call("kt_send_feedback($1, 'idee', null, 'Hallo', '1')", [C]);
@@ -215,14 +239,34 @@ describe("Anstoßzeiten selbst übernehmen", () => {
   });
 });
 
+describe("Statistik ohne Kennung", () => {
+  it("zählt nur Starts je Tag, Geräteart und Version", async () => {
+    for (let i = 0; i < 3; i++) await call("kt_count_start('ios', '2.20.0')");
+    await call("kt_count_start('erfunden', 'kein; Text')");
+    expect(
+      await rows("select platform, version, n from app_starts order by platform, version"),
+    ).toEqual([
+      { platform: "ios", version: "2.20.0", n: 3 },
+      { platform: "other", version: "?", n: 1 },
+    ]);
+    const s = (await rows<{ s: Record<string, unknown> }>("select kt_admin_stats() as s"))[0].s;
+    expect(s).toMatchObject({ starts: true, today: 4, total: 4, tipDevices: 1 });
+    expect((s.daily as unknown[]).length).toBe(14);
+  });
+  it("alte App-Versionen hinterlassen keine Kennung mehr", async () => {
+    await call("kt_ping($1, '2.19.0', 'GER', 'ios', 'safari', true, true)", [A]);
+    expect(await rows("select 1 from app_pings")).toEqual([]);
+    expect(await rows("select 1 from app_daily")).toEqual([]);
+  });
+});
+
 describe("Löschfristen", () => {
-  it("während des Turniers bleibt alles, alte Nutzungs-Einträge gehen", async () => {
+  it("während des Turniers bleibt alles, alte Fehlermeldungen gehen", async () => {
     await db.exec(`update kt_fixtures set kickoff_utc = '2028-06-11T16:00:00Z' where match_id = 'm05';
-      insert into app_pings (client_id, last_ping) values (gen_random_uuid(), now() - interval '200 days'), (gen_random_uuid(), now());
       insert into kt_client_errors (device_id, category, message, created_at) values (gen_random_uuid(), 'api', 'alt', now() - interval '40 days');`);
     const r = (await rows<{ r: Record<string, number> }>("select kt_retention_cleanup() as r"))[0]
       .r;
-    expect(r).toMatchObject({ groups: 0, pings: 1, errors: 1 });
+    expect(r).toMatchObject({ groups: 0, errors: 1 });
     expect((await rows("select 1 from tip_groups")).length).toBe(1);
   });
   it("sechs Monate nach dem letzten Spiel: Runden, Anträge und Sperren weg", async () => {
