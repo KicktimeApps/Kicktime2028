@@ -194,15 +194,14 @@ App>` – den echten Ordnernamen nehmen (`ls ..`), Groß-/Kleinschreibung zählt
   localStorage bleiben so, auch wenn Worker/Repo jetzt `kicktime2028` heißen – sonst verlieren
   Nutzer Geräte-ID, Tipprunden und Einstellungen.
 
-### Aktueller Stand (13.11.2026)
+### Aktueller Stand (25.12.2026)
 
-- **App 2.19.0**, **Team-App 1.5.0**, alles gepusht (Cloudflare baut automatisch).
-- **Supabase:** alle 24 SQL-Updates bis `20261112090000_aufraeumen_fehler_anstosszeiten.sql`
-  ausgeführt (die älteren im SQL-Editor, daher listet `list_migrations` nicht alle). Edge
-  Functions: `admin` v21, `live-scores` v13, `send-push-reminders` v13 – Inhalt jeweils wie im Repo.
+- **App 2.20.0**, **Team-App 1.6.0**, alles gepusht (Cloudflare baut automatisch).
+- **Supabase:** alle 25 SQL-Updates bis `20261224120000_statistik_ohne_kennung.sql` ausgeführt (das
+  letzte und die älteren im SQL-Editor, daher listet `list_migrations` nicht alle). Edge Functions
+  `admin` und `send-push-reminders` hat der Betreiber am 25.12.2026 selbst im Dashboard deployt –
+  Inhalt noch nicht mit dem Repo verglichen (Connector hing an einer anderen Organisation).
 - **Face ID in der Team-App** vom Betreiber auf dem iPhone getestet – funktioniert.
-- **In Arbeit (24.12.2026):** App 2.20.0 / Team-App 1.6.0 – SQL-Update
-  `20261224120000_statistik_ohne_kennung.sql`, danach `admin` und `send-push-reminders` deployen.
 - **App 2026 (8.0.0):** reiner Rückblick ohne Server – Ergebnisse fest eingebaut, keine Umgebungsvariablen.
 - **Landingpages 2026 + 2028:** beide wieder live (23.12.2026). In Cloudflare muss der
   **Build-Befehl leer** sein (reines HTML); beim Neuverbinden mit GitHub trägt Cloudflare sonst
